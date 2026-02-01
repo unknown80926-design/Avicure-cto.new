@@ -1,0 +1,7 @@
+# Ignore all Firebase credential files
+serviceAccountKey.json
+firebase-config.json
+*.json
+
+# But track this .gitignore file
+!.gitignore
