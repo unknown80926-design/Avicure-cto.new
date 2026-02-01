@@ -1,0 +1,15 @@
+{
+  "name": "@doctor-appointment/frontend",
+  "version": "1.0.0",
+  "description": "React frontend for doctor appointment booking system",
+  "private": true,
+  "scripts": {
+    "dev": "echo 'Frontend dev script will be configured in subsequent tasks'",
+    "build": "echo 'Frontend build script will be configured in subsequent tasks'",
+    "test": "echo 'Frontend test script will be configured in subsequent tasks'",
+    "lint": "echo 'Frontend lint script will be configured in subsequent tasks'",
+    "clean": "rm -rf dist build node_modules"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

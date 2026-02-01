@@ -1,0 +1,17 @@
+{
+  "name": "@doctor-appointment/backend",
+  "version": "1.0.0",
+  "description": "Express backend for doctor appointment booking system",
+  "private": true,
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "echo 'Backend dev script will be configured in subsequent tasks'",
+    "build": "echo 'Backend build script will be configured in subsequent tasks'",
+    "start": "echo 'Backend start script will be configured in subsequent tasks'",
+    "test": "echo 'Backend test script will be configured in subsequent tasks'",
+    "lint": "echo 'Backend lint script will be configured in subsequent tasks'",
+    "clean": "rm -rf dist node_modules"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

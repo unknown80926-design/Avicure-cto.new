@@ -1,0 +1,16 @@
+{
+  "name": "@doctor-appointment/shared",
+  "version": "1.0.0",
+  "description": "Shared utilities, types, and constants for doctor appointment booking system",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "echo 'Shared build script will be configured in subsequent tasks'",
+    "test": "echo 'Shared test script will be configured in subsequent tasks'",
+    "lint": "echo 'Shared lint script will be configured in subsequent tasks'",
+    "clean": "rm -rf dist node_modules"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
