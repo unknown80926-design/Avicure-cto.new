@@ -1,0 +1,153 @@
+{
+  "firestore": {
+    "rules": {
+      "rules_version": '2',
+      "service": "cloud.firestore",
+      "match /databases/{database}/documents",
+      {
+        // Helper function to check if user is authenticated
+        "function isAuthenticated()": {
+          "return": "request.auth != null"
+        },
+
+        // Helper function to get user's role from custom claims
+        "function getRole()": {
+          "return": "request.auth.token.role"
+        },
+
+        // Helper function to check if user has a specific role
+        "function hasRole(role)": {
+          "return": "getRole() == role"
+        },
+
+        // Helper function to check if user is admin
+        "function isAdmin()": {
+          "return": "hasRole('ADMIN')"
+        },
+
+        // Helper function to check if user is doctor
+        "function isDoctor()": {
+          "return": "hasRole('DOCTOR')"
+        },
+
+        // Helper function to check if user is patient
+        "function isPatient()": {
+          "return": "hasRole('PATIENT')"
+        },
+
+        // Helper function to check if user is owner of a document
+        "function isOwner(userIdField)": {
+          "return": "request.auth.uid == resource.data[userIdField]"
+        },
+
+        // Users collection
+        "match /users/{userId}": {
+          // Users can read their own profile
+          "allow read": "if isAuthenticated() && (request.auth.uid == userId || isAdmin())",
+          // Users can update their own profile, admins can update any
+          "allow write": "if isAuthenticated() && (request.auth.uid == userId || isAdmin())"
+        },
+
+        // Appointments collection
+        "match /appointments/{appointmentId}": {
+          // Read access for involved parties or admins
+          "allow read": "if isAuthenticated() && (
+            isAdmin() ||
+            resource.data.doctorId == request.auth.uid ||
+            resource.data.patientId == request.auth.uid
+          )",
+          // Write access for involved parties or admins
+          "allow create": "if isAuthenticated() && (
+            request.resource.data.patientId == request.auth.uid ||
+            request.resource.data.doctorId == request.auth.uid ||
+            isAdmin()
+          )",
+          // Update access for involved parties or admins
+          "allow update": "if isAuthenticated() && (
+            isAdmin() ||
+            (resource.data.doctorId == request.auth.uid && isDoctor()) ||
+            (resource.data.patientId == request.auth.uid && isPatient())
+          )",
+          // Delete access for admins only
+          "allow delete": "if isAdmin()"
+        },
+
+        // Doctors collection
+        "match /doctors/{doctorId}": {
+          "allow read": "if isAuthenticated()",
+          "allow create, update": "if isAuthenticated() && (request.auth.uid == doctorId || isAdmin())",
+          "allow delete": "if isAdmin()"
+        },
+
+        // Patients collection
+        "match /patients/{patientId}": {
+          "allow read": "if isAuthenticated() && (request.auth.uid == patientId || isAdmin())",
+          "allow create, update": "if isAuthenticated() && request.auth.uid == patientId",
+          "allow delete": "if isAdmin()"
+        },
+
+        // Specialties collection (read-only for authenticated users)
+        "match /specialties/{specialtyId}": {
+          "allow read": "if isAuthenticated()",
+          "allow write": "if isAdmin()"
+        },
+
+        // Notifications collection
+        "match /notifications/{notificationId}": {
+          "allow read": "if isAuthenticated() && (
+            isAdmin() ||
+            resource.data.recipientId == request.auth.uid
+          )",
+          "allow create": "if isAuthenticated()",
+          "allow update": "if isAuthenticated() && (request.auth.uid == resource.data.recipientId || isAdmin())",
+          "allow delete": "if isAuthenticated() && request.auth.uid == resource.data.recipientId"
+        },
+
+        // Availability slots collection
+        "match /availability/{slotId}": {
+          "allow read": "if isAuthenticated()",
+          "allow create, update, delete": "if isAuthenticated() && (request.resource.data.doctorId == request.auth.uid || isAdmin())"
+        },
+
+        // Reviews collection
+        "match /reviews/{reviewId}": {
+          "allow read": "if isAuthenticated()",
+          "allow create": "if isAuthenticated() && request.resource.data.patientId == request.auth.uid",
+          "allow update, delete": "if isAuthenticated() && (
+            resource.data.patientId == request.auth.uid ||
+            isAdmin()
+          )"
+        }
+      }
+    }
+  },
+
+  "storage": {
+    "rules": {
+      "rules_version": '2',
+      "service": "firebase.storage",
+      "match /b/{bucket}/o",
+      {
+        "match /users/{userId}/{allPaths=**}", {
+          "allow read": "if request.auth != null",
+          "allow write": "if request.auth != null && request.auth.uid == userId"
+        },
+        "match /appointments/{appointmentId}/{allPaths=**}", {
+          "allow read": "if request.auth != null",
+          "allow write": "if request.auth != null && (
+            request.auth.token.role == 'ADMIN' ||
+            firestore.get(/databases/$(database)/documents/appointments/$(appointmentId)).data.doctorId == request.auth.uid ||
+            firestore.get(/databases/$(database)/documents/appointments/$(appointmentId)).data.patientId == request.auth.uid
+          )"
+        },
+        "match /doctors/{doctorId}/{allPaths=**}", {
+          "allow read": "if request.auth != null",
+          "allow write": "if request.auth != null && (
+            request.auth.uid == doctorId ||
+            request.auth.token.role == 'ADMIN'
+          )"
+        }
+      }
+    }
+  }
+}
